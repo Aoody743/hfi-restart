@@ -224,7 +224,7 @@
   });
   const edTier = (s) => (s.f.ed5 ? 5 : s.f.ed4 ? 4 : 3);
   M.push({ id: 'edyes', at: 28, art: 'letter', if: (s) => !s.f.noed,
-    pre: (s) => { const o = s.send(edTier(s), 'ED', 9, s.edName); if (o.res === 'wl') o.res = 'df'; if (o.res === 'in') s.f.edin = 1; return [offer(o)]; },
+    pre: (s) => { const o = s.send(edTier(s), 'ED', 9, s.edName); if (o.res === 'wl') o.res = 'df'; if (o.res === 'in') s.f.edin = s.f.ed1in = 1; return [offer(o)]; },
     txt: (s) => s.pick(s.f.edin ? ['ED 放榜。彩带从屏幕上落下来，隔壁宿舍先尖叫了，比你还快。', 'ED 放榜。你点开邮件，读了三遍，然后把手机递给室友：“你帮我读。”', 'ED 放榜。你在后门排队时点开的，老板问你怎么哭了，你说：“加个蛋。”']
       : s.offers[0].res === 'df' ? ['ED 放榜。Deferred，挪到 RD 再看。它没说不要你，它说再等等。', 'ED 放榜。Deferred。你查了词典，确认这不是拒绝，也不是别的什么。'] : ['ED 放榜。你读完第一句“We regret”，后面的字就都不认识了。', 'ED 放榜。没有彩带。你把页面关掉，又打开，还是没有。']),
     opts: (s) => (s.f.edin ? [
@@ -239,13 +239,14 @@
     { txt: '十二月，别人放榜，你当观众。你学会了一个新表情：真心祝福，且毫无破绽。', fx: { soc: 1, essay: 1, mood: -1 } },
     { txt: '十二月，宿舍里有人笑有人哭。你负责两边都抱一抱。', fx: { soc: 2, buddy: 1 } }], { if: (s) => s.f.noed });
   M.push({ id: 'ed2res', at: 30, big: 1, if: (s) => s.f.ed2 && !s.f.edin, art: 'letter',
-    pre: (s) => { const o = s.send(s.f.ed5 ? 4 : 3, 'ED2', 6); if (o.res === 'wl') o.res = 'no'; if (o.res === 'in') s.f.edin = 1; return [offer(o)]; },
+    pre: (s) => { const o = s.send(s.f.ed5 ? 4 : 3, 'ED2', 6); if (o.res === 'wl') o.res = 'no'; if (o.res === 'in') { s.f.edin = 1; s.offers.forEach((q) => { if (q !== o && q.res === 'df') q.res = 'wd'; }); } return [offer(o)]; },
     txt: (s) => s.pick(s.f.edin ? ['ED2 放榜。你在便利店门口点开的，把关东煮打翻了。值得。', 'ED2 放榜。你盯着“Congratulations”看了很久，怕它变。'] : ['ED2 放榜。你已经练出来了，看完关掉，继续吃饭。只是那顿饭有点咸。', 'ED2 放榜。又是“We regret”。你帮它改了一个逗号。']), fx: (s) => (s.f.edin ? { mood: 5 } : { mood: -2 }) });
   M.push({ id: 'rd', at: 31, art: 'letter', if: (s) => !s.f.edin,
     pre: (s) => {
       const plan = s.f.lotto ? [5, 5, 5, 4, 4, 4] : s.f.flood ? [5, 5, 4, 4, 3, 3, 2, 2, 1] : [5, 4, 4, 3, 3, 2, 1];
-      s.offers.filter((o) => o.res === 'df').forEach((o) => (o.res = s.applyTo(o.tier) === 'in' ? 'in' : 'no'));
-      return plan.map((t) => offer(s.send(t, 'RD', 0)));
+      const deferred = s.offers.filter((o) => o.res === 'df');
+      deferred.forEach((o) => (o.res = s.applyTo(o.tier) === 'in' ? 'in' : 'no'));
+      return [...deferred.map((o) => offer(o)), ...plan.map((t) => offer(s.send(t, 'RD', 0)))];
     },
     txt: (s) => { const n = s.offers.filter((o) => o.res === 'in').length, w = s.offers.filter((o) => o.res === 'wl').length; return `RD 放榜周。邮箱一响，整个宿舍都在抖。录取 ${n} 所，waitlist ${w} 所。` + (n ? '' : '你把手机扣在桌上，过了很久才翻过来。'); },
     opts: (s) => [

@@ -114,7 +114,7 @@ li:nth-child(odd) > .tal, .attr:nth-child(odd) { background: var(--tint); }
 .q.done button { opacity: .4; min-height: 0; padding: 4px 0; } .q.done button.on { opacity: 1; }
 .of { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border: 1.5px solid var(--line); background: #fff; }
 .of b { flex: 1; font-size: 16px; } .of small { color: var(--soft); font-size: 13px; }
-.of .s { font-weight: 700; } .of.in { border-color: var(--blue); } .of.in .s { color: var(--blue); } .of.no .s { color: var(--print-dark); } .of.no b { color: var(--soft); }
+.of .s { font-weight: 700; } .of.in { border-color: var(--blue); } .of.in .s { color: var(--blue); } .of.no .s { color: var(--print-dark); } .of.no b { color: var(--soft); } .of.wd b, .of.wd .s { color: var(--soft); }
 
 .q button:has(small) { flex-wrap: wrap; row-gap: 2px; }
 .q button small { flex: 0 0 100%; padding-left: 42px; font-size: 13px; line-height: 1.5; color: var(--soft); } .q button small span { display: block; }
