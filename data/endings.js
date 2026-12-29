@@ -19,7 +19,7 @@
     { id: 'ap5', pri: 73, r: 3, n: 'AP 收割机', d: '毕业时你手里有一叠 5 分。大学注册处的老师数了两遍，问你还需要来上大一吗。', if: (s) => s.aps.filter((x) => x.ap === 5).length >= 9 },
     { id: 'arts', pri: 47, r: 2, n: '文艺复兴人', d: 'Philosophy、Film Studies、Art History，你上了一堆别人说“没用”的课。后来最常想起来的，全是它们。', if: (s) => ['phil', 'film', 'arth', 'music', 'lit', 'soci', 'drama', 'dance', 'pot'].filter((c) => s.courses[12] && s.done(c)).length >= 4 },
     { id: 'ivy', pri: 60, r: 3, n: '梦校上岸', d: '页面弹出彩带的时候，你先截了图，然后才想起来要哭。', if: (s) => b(s) === 5 },
-    { id: 'edcar', pri: 58, r: 2, n: 'ED 下车', d: '十二月就下车的人，学会了一项新技能：在还没放榜的同学面前控制表情。', if: (s) => s.f.edin },
+    { id: 'edcar', pri: 58, r: 2, n: 'ED 下车', d: '十二月就下车的人，学会了一项新技能：在还没放榜的同学面前控制表情。', if: (s) => s.f.ed1in },
     { id: 'wl', pri: 50, r: 2, n: '恨海情天', d: '三个 waitlist。它们不说爱你，也不说不爱你。你写了三封 love letter，每一封都很真。', if: (s) => s.offers.filter((o) => o.res === 'wl').length >= 3 },
     { id: 'buddy', pri: 48, r: 2, n: '双向奔赴', d: '你和饭搭子去了同一座城市。第一顿饭吃了什么不重要，重要的是对面坐的还是那个人。', if: (s) => (s.n.buddy || 0) >= 4 && b(s) > 0 },
     { id: 'quanjude', pri: 46, r: 2, n: '全聚德', d: '一封录取都没有。你请宿舍吃了顿烤鸭，四月底补申到一所你没听过的学校。后来你很喜欢那里。', if: (s) => !s.f.ending && s.offers.length > 0 && !s.best },

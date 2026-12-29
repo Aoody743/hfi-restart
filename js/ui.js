@@ -97,7 +97,7 @@
   }
 
   /* ── 三年 ── */
-  const RES = { in: '录取', no: '拒', wl: 'Waitlist', df: 'Deferred' };
+  const RES = { in: '录取', no: '拒', wl: 'Waitlist', df: 'Deferred', wd: '撤回' };
   const offerHTML = (o) => `<div class="of ${o.res}"><b>${esc(o.name)}</b><small>${o.round}${o.wl ? ' 候补转正' : ''}</small><span class="s">${RES[o.res]}</span></div>`;
   const fxHTML = (fx) => { const a = Object.entries(fx || {}); return a.length ? `<span class="fx">${a.map(([k, d]) => `<span${d < 0 ? ' class="n"' : ''}>${H.NAMES[k]}${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`).join('')}</span>` : ''; };
   const chip = (r, ap) => `<li class="${ap ? (r.v >= 4 ? 'hi' : r.v < 3 ? 'lo' : '') : r.v === 'P' ? 'pf' : r.v >= 93 ? 'hi' : r.v === 'F' || r.v < 73 ? 'lo' : ''}">${esc(r.n)}<b>${r.v}</b></li>`;
@@ -184,7 +184,7 @@
     save.runs++; f.all.forEach((e) => (save.ends[e.id] = (save.ends[e.id] || 0) + 1)); save.keep = null; save.recent = [...save.recent, g.used].slice(-3); store();
     const face = f.main.id === 'transfer' ? 'blank' : g.mood >= 7 ? 'grin' : g.mood >= 3 ? 'smile' : 'tired';
     const look = Object.assign({}, setup.look, { prop: 'none', cap: f.main.id !== 'transfer' });
-    const order = { in: 0, wl: 1, df: 2, no: 3 }, offs = [...g.offers].sort((a, b) => order[a.res] - order[b.res] || b.tier - a.tier);
+    const order = { in: 0, wl: 1, df: 2, no: 3, wd: 4 }, offs = [...g.offers].sort((a, b) => order[a.res] - order[b.res] || b.tier - a.tier);
     show(`<div class="scroll end"><div class="top"><div><p class="what">第 ${save.runs} 次重开的结局</p><h2>${esc(f.main.n)}</h2></div>${H.avatar(look, face)}</div>
       <p class="desc">${esc(f.main.d)}</p>
       <table class="rub"><tr>${f.rubric.map((r) => `<th scope="col">${r[0]}</th>`).join('')}<th scope="col">总评</th></tr><tr>${f.rubric.map((r) => `<td>${r[1]}</td>`).join('')}<td class="all">${f.total}</td></tr></table>

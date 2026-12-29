@@ -53,6 +53,9 @@ for (let i = from; i < from + N; i++) {
   const f = g.finish(); if (!f.main) fail('no ending', i);
   f.all.forEach((e) => /\{n\}|undefined/.test(e.d) && fail('bad ending text', e.id));
   g.offers.forEach((o) => o.res === 'wl' && (H.uk.includes(o.name) || H.other.includes(o.name)) && fail('waitlist outside the US', o.name));
+  if (g.offers.some((o) => o.res === 'df')) fail('unresolved deferred at graduation', i);
+  if (g.offers.some((o) => o.res === 'wd' && (o.round !== 'ED' || !g.f.edin))) fail('withdrawn offer without ED binding admit', i);
+  if (f.main.id === 'edcar' && !g.f.ed1in) fail('edcar without ED1 admit', i);
   all.forEach((e) => {
     seen[e.txt] = 1;
     if (/早读|\{n\}|undefined|NaN|\[object/.test(e.txt)) fail('bad text', e.txt.slice(0, 40));
