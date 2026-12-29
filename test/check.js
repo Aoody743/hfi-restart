@@ -19,7 +19,7 @@ for (let i = from; i < from + N; i++) {
   let guard = 0;
   while (!g.over && guard++ < 200) {
     const com = !!g.f.commuter, o = g.next();
-    const take = (e) => { (e && e.entries || []).forEach((x) => all.push({ m: g.m, com, txt: x.txt || '' })); };
+    const take = (e) => { (e && e.entries || []).forEach((x) => all.push({ m: g.m, com, card: x.card, rows: x.rows, txt: x.txt || '' })); };
     take(o);
     if (o.choice) { all.push({ m: g.m, txt: o.choice.txt || '' }); take(g.choose(Math.floor(r() * o.choice.opts.length))); }
   }
@@ -27,9 +27,18 @@ for (let i = from; i < from + N; i++) {
   const C = (y) => (g.courses[y] || []).map((c) => c.id), h = !!g.f.honor;
   const y9 = C(9), y10 = C(10), y11 = C(11), y12 = C(12);
   if (!four && y9.length) fail('3-year has Y9', i);
-  if (!four) { ['hist0', ...STAR, 'fr', 'de', 'es', 'jp', 'cook', 'tidy'].forEach((id) => y10.includes(id) && fail('3-year Y10 takes ' + id, i)); }
-  if (four && y10.length && !y10.includes('hist0')) fail('4-year Y10 without hist0', i);
-  if (y10.length && !y10.includes('preap')) fail('Y10 without preap', i);
+  // Y9、Y10 的必上课一门不多、一门不少（照课程地图）
+  const core = (l, want, extra, k) => { if (!l.length) return; want.forEach((id) => l.includes(id) || fail(`${k} without ${id}`, i)); l.forEach((id) => want.includes(id) || extra.includes(id) || fail(`${k} takes ${id}`, i)); };
+  const TAIL = ['fr', 'de', 'es', 'jp', 'cook', 'tidy', 'badm', 'pp', 'foot', 'bask', 'fence', 'fris', 'rug', 'fit'], E9 = ['pot', 'mus', 'cook', 'tidy'];
+  if (!four) core(y10, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'preap', 'cn10', 'geo', 'pe'], [], '3-year Y10');
+  else if (h) { core(y9, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'lit1', 'cn9', 'pe'], E9, '4-year honors Y9'); core(y10, ['calcbc', 'phy2', 'lit2', 'hist0', 'cn10', 'geo'], ['sem', 'hug', 'macro', 'micro', ...TAIL], '4-year honors Y10'); }
+  else { core(y9, ['math1', 'phys1', 'chem1', 'bio1', 'esl1', 'eap1', 'lit1', 'cn9', 'pe'], E9, '4-year Y9'); core(y10, ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'eap2', 'lit2', 'hist0', 'cn10', 'geo'], TAIL, '4-year Y10'); }
+  const Y910 = ['math1', 'math2', 'mathh', 'phys1', 'phys2', 'physh', 'chem1', 'chem2', 'chemh', 'bio1', 'bio2', 'bioh', 'esl1', 'esl2', 'eslh', 'eap1', 'eap2', 'ecch', 'lit1', 'lit2', 'preap', 'hist0', 'cn9', 'cn10', 'geo'];
+  [...y11, ...y12].forEach((id) => Y910.includes(id) && fail('Y9/Y10 course later: ' + id, i));
+  // 骆驼彩蛋：只有三年制，30%，真的加 20 分
+  const met = all.some((e) => /带一只骆驼进教室/.test(e.txt)); if (met && four) fail('camel for a 4-year student', i);
+  if (!four) { seen.three = (seen.three || 0) + 1; if (met) seen.camel = (seen.camel || 0) + 1; }
+  if (g.f.camel) { seen.rode = (seen.rode || 0) + 1; const mk = g.courses[10].find((c) => c.id === 'preap').g; if (y11.length && mk < 70) fail('camel gave no credit', mk); if (!all.some((e) => e.card === 'marks' && e.rows.some((r) => /骆驼 \+20/.test(r.n))) && y11.length) fail('no camel on the report card', i); }
   [y9, y11, y12].forEach((l) => ['preap', 'hist0'].forEach((id) => l.includes(id) && fail(id + ' outside Y10', i)));
   if (!h) STAR.forEach((id) => y10.includes(id) && fail('non honor Y10 takes ' + id, i));
   if (y11.includes('sem') && !h) fail('Seminar without honor', i);
@@ -64,4 +73,5 @@ for (let i = from; i < from + N; i++) {
 const pct = (f) => Math.round(gpas.filter(f).length / gpas.length * 100);
 console.log(`GPA 93+ ${pct((x) => x >= 93)}%  90+ ${pct((x) => x >= 90)}%  80+ ${pct((x) => x >= 80)}%`);
 console.log(N, 'lives,', Object.keys(seen).length, 'different entries,', seen.transfer || 0, 'transfers');
+console.log(`骆驼：三年制 ${seen.three} 人里 ${(seen.camel / seen.three * 100).toFixed(1)}% 遇到，${seen.rode} 人真的带了`);
 Object.keys(bad).length ? (console.log(bad), process.exitCode = 1) : console.log('all rules hold');

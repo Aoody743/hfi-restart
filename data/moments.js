@@ -39,6 +39,15 @@
     { t: '参加海报摊的面试', k: 'brain', dc: 5, ok: { txt: '现场出题，你用十分钟做了一张海报。从此三个社团的海报都归你了。', fx: { club: 2, act: 3 } }, bad: { txt: '你做的海报，大家看完问：“这个是报名表吗？”', fx: { club: 1, mood: -1, soc: 1 } } },
   ]);
 
+  /* ── 彩蛋：骆驼。只有三年制上 Pre-AP English，30% 的人会遇到 ── */
+  M.push({ id: 'camel', at: 3, art: 'camel', ask: 'always', r: 3,
+    if: (s) => { if (s.four || !s.takes('preap')) return false; if (s.f.camelroll === undefined) s.f.camelroll = s.chance(0.3); return s.f.camelroll; },
+    txt: 'Pre-AP English 老师说：“谁能带一只骆驼进教室，加 20 分 extra credit。”全班都笑了，老师没有笑。', opts: [
+      { t: '和同学一起弄一只骆驼', set: 'camel', r: 3, txt: '你们凑钱租到一只。上课铃响，骆驼低头走进 514 教室，站在白板前面。老师沉默了十秒，打开 PowerSchool：Pre-AP English，+20。', fx: { gpa: 2.9, soc: 2, mood: 4, cash: -1 } },
+      { t: '带一只毛绒骆驼碰碰运气', txt: '老师翻过来看了看标签：“我说的是骆驼，不是棉花。”没有加分，但它从此坐在 514 的讲台上。', fx: { mood: 2 } },
+      { t: '当老师在开玩笑', txt: '下课后，隔壁桌很认真地问你：“你知道哪里能租骆驼吗？”', fx: { mood: 1 } },
+    ] });
+
   /* ── 国际日：每次抽到不同的国家 ── */
   const intl = (id, art, txt, opts, extra) => M.push(Object.assign({ id: 'in' + id, at: [-7, 5, 17, 29], art, txt, opts }, extra));
   const win = (txt, fx, r) => ({ txt, fx: Object.assign({ boothwin: 1, soc: 1, mood: 2, act: 1 }, fx), r: r || 1 });

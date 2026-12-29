@@ -5,7 +5,7 @@
 **[开始玩](https://aoody743.github.io/hfi-restart/)**
 
 - 一局大约一分钟，自动播放，中间只有几个选择
-- 三年制和四年制的课表不一样，有些课只有四年制能选
+- 三年制和四年制是两套课表：三年制 Y10 上 Pre-AP English；四年制上 Year 9、Year 10 English Literature 和 Introduction to History
 - 选课要全面：English 和 Math 每年都要上，社科、理科、艺术一个都不能少
 - 有些课只有 Pass / Fail，不算 GPA（名单在 `data/courses.js` 的 `H.PF`）
 - 三百多个事件，三十一种结局

@@ -133,8 +133,10 @@
       const off = scored.map((x) => (Math.min(this[H.courses[x.id].k], 11) - 6) * 0.45 + (H.courses[x.id].lv === 'ex' ? 1.5 : 0) + (this.r() - 0.5) * 9);
       const mid = off.reduce((n, v) => n + v, 0) / off.length;
       scored.forEach((x, i) => { x.g = Math.round(clamp(this.gpa + off[i] - mid, 50, 100)); });
+      const camel = this.f.camel && scored.find((x) => x.id === 'preap');   // 骆驼的 20 分 extra credit，可以超过 100
+      if (camel) camel.g += 20;
       l.forEach((x) => { if (H.courses[x.id].pf) x.pf = this.chance(this.liver <= 2 ? 0.05 : 0.004) ? 'F' : 'P'; });
-      return { card: 'marks', title: `Y${y} 成绩单`, rows: l.map((x) => ({ n: H.courses[x.id].n, v: x.pf || x.g })) };
+      return { card: 'marks', title: `Y${y} 成绩单`, rows: l.map((x) => ({ n: H.courses[x.id].n + (x === camel ? '（骆驼 +20）' : ''), v: x.pf || x.g })) };
     }
     /* 成绩单上的加权 GPA：百分制换 4.0，AP、Honors、Advanced、Accelerated 加 1.0，P/F 不算 */
     get weighted() {

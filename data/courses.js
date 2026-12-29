@@ -12,8 +12,8 @@
     chem1: C('Chemistry 9', 'js', 'brain', '氧化还原、离子反应，从头开始'), chem2: C('Chemistry 10', 'js', 'brain', '有机化学登场，六边形变多'), chemh: C('Chemistry', 'hn', 'brain', '必修加选必，一年讲完'),
     bio1: C('Biology 9', 'js', 'liver', '细胞，和做不完的手抄报'), bio2: C('Biology 10', 'js', 'liver', '孟德尔的豌豆，和你的头发'), bioh: C('Biology', 'hn', 'liver', '记忆型理科，project 很多'),
     esl1: C('ESL 9', 'ad', 'liver', '背词、阅读、写作，为托福铺路'), esl2: C('ESL 10', 'ad', 'liver', '托福听说读写轮着来'), eslh: C('ESL', 'hn', 'liver', '托福词汇几乎每周考一次'),
-    eap1: C('EAP', 'ad', 'soc', '主题是自然科学，会写第一篇论文'), ecch: C('ECC', 'hn', 'soc', '演讲、辩论、论文、答辩，全是小组活'),
-    lit1: C('English Literature', 'ad', 'mood', '读诗和小说，project 占分很重'), preap: C('Pre-AP English', 'hn', 'mood', '连小测都算进 GPA，虽然占比小'),
+    eap1: C('EAP 9', 'ad', 'soc', '主题是自然科学，会写第一篇论文'), eap2: C('EAP 10', 'ad', 'soc', '学术文章越来越长，参考文献也是'), ecch: C('ECC', 'hn', 'soc', '演讲、辩论、论文、答辩，全是小组活'),
+    lit1: C('Year 9 English Literature', 'ad', 'mood', '读诗和小说，project 占分很重'), lit2: C('Year 10 English Literature', 'ad', 'mood', '接着读，这次要写出作者没说的话'), preap: C('Pre-AP English', 'hn', 'mood', '连小测都算进 GPA，虽然占比小'),
     cn9: C('Intro to Chinese Literature', 'ad', 'mood', '老师自编教材，听课像听故事'), cn10: C('Classical Chinese Literature', 'ad', 'mood', '背诗，然后把古人魔改一遍'), hist0: C('Introduction to History', 'ad', 'brain', '上 AP History 之前的热身'), geo: C('会考 Geography', 'ex', 'brain', '分得清洋流，分不清东南西北'),
     // 主课
     ela: C('English 11', 'ad', 'soc', '读、写、讲，一样都躲不掉'), ela2: C('English 12', 'ad', 'soc', '写到最后，开始喜欢删字'), elaa: C('General English 11', 'ad', 'brain', '把一段话拆成零件'),
@@ -33,7 +33,7 @@
     pe: C('PE', 'ex', 'liver', '全年级统一上，跑得都很统一'), badm: C('Badminton', 'ex', 'liver', '球总在屋顶上'), pp: C('Table Tennis', 'ex', 'liver', '对面的人说自己只是随便打打'), foot: C('Soccer', 'ex', 'liver', '二十二个人追一个球'), bask: C('Basketball', 'ex', 'liver', '投篮姿势满分'), fence: C('Fencing', 'ex', 'liver', '合法地拿剑指着同学'), fris: C('Frisbee', 'ex', 'liver', '朋友圈出片率第一'), rug: C('Rugby', 'ex', 'liver', '抱着球跑，被人抱着跑'), fit: C('Conditioning', 'ex', 'liver', '第二天下楼梯会想起它'),
   };
   /* 不是人人都能选的课，在课表上标出来 */
-  const only = { preap: 'Y10', hist0: '四年制 Y10', sem: '四年制', res: '四年制' };
+  const only = { preap: '三年制', lit1: '四年制', lit2: '四年制', hist0: '四年制', sem: '四年制', res: '四年制' };
   Object.keys(only).forEach((k) => (H.courses[k].only = only[k]));
   /* 只有 Pass / Fail、不算进 GPA 的课。要增减，改这一行就行。 */
   H.PF = ['geo', 'hk11', 'hk12', 'fr', 'de', 'es', 'jp', 'pot', 'mus', 'drama', 'dance', 'musc', 'cook', 'tidy', 'pe', 'badm', 'pp', 'foot', 'bask', 'fence', 'fris', 'rug', 'fit'];
@@ -59,13 +59,16 @@
     if (l ? s.chance(0.7) : y === 11 && s.chance(0.2)) o.push(l || s.pick(LANG)); else if (s.chance(0.1) && !s.done('cw')) o.push('cw');
     return o.concat(some(s, SPORT, 1));
   };
-  /* Y9、Y10 的课学校排好。只有四年制 Y10 有 Introduction to History；Y9 上荣誉课程的，Y10 可以选几门 AP。 */
+  /* Y9、Y10 的课学校排好，三年制和四年制是两套课：
+     三年制 Y10：一年学完的 Honor 理科、ESL、ECC、Pre-AP English。
+     四年制：Y9 加 Y10 分两年上，英语是 Year 9 / Year 10 English Literature 和 EAP，没有 Pre-AP English；Y10 有 Introduction to History。
+     四年制里 Y9 上荣誉课程的（ECC 也在 Y9 上完），Y10 才能提前选 AP。 */
   H.fixedPlan = (s, y) => {
-    if (y === 9) return { main: [...(s.f.honor ? ['mathh', 'physh', 'chemh', 'bioh', 'eslh'] : ['math1', 'phys1', 'chem1', 'bio1', 'esl1']), 'eap1', 'lit1'], rest: ['cn9', ...some(s, ['pot', 'mus'], 1), ...some(s, ['cook', 'tidy'], 1), 'pe'] };
+    if (y === 9) return { main: [...(s.f.honor ? ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch'] : ['math1', 'phys1', 'chem1', 'bio1', 'esl1', 'eap1']), 'lit1'], rest: ['cn9', ...some(s, ['pot', 'mus'], 1), ...some(s, ['cook', 'tidy'], 1), 'pe'] };
     if (!s.four) return { main: ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'preap'], rest: ['cn10', 'geo', 'pe'], show: ['preap', ...some(s, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch'], 2)] };
     const tail = ['cn10', 'geo', ...some(s, [...LANG, 'cook', 'tidy'], 1), ...some(s, SPORT, 1)];
-    if (s.f.honor) return { main: ['calcbc', 'phy2', ...some(s, ['sem', 'hug', 'macro', 'micro'], 2), 'hist0', 'preap'], rest: ['ecch', 'eslh', ...tail] };
-    return { main: ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'ecch', 'preap', 'hist0'], rest: tail, show: ['hist0', 'preap', ...some(s, ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'ecch'], 1)] };
+    if (s.f.honor) return { main: ['calcbc', 'phy2', ...(s.chance(0.7) ? ['sem', ...some(s, ['hug', 'macro', 'micro'], 1)] : some(s, ['hug', 'macro', 'micro'], 2)), 'hist0', 'lit2'], rest: tail };
+    return { main: ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'eap2', 'lit2', 'hist0'], rest: tail, show: ['lit2', 'hist0', ...some(s, ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'eap2'], 1)] };
   };
 
   /* 选课方案：must 必有，再从 from 里抽，凑到 n 门。不管哪个方向，数学、理科、社科都得有（见 build）。上过的课不会再出现。 */
@@ -130,7 +133,11 @@
     [['bio1', 'bio2', 'bioh'], '你画 Bio 海报画到深夜，叶绿体画得过于可爱，被老师贴在了走廊。', { gpa: 1, act: 1 }],
     [['esl1', 'esl2', 'eslh'], 'ESL 口语课转盘抽人。它转了三圈，慢慢停在你的名字上，像命运。', { soc: 1, mood: -1 }],
     [['esl1', 'esl2', 'eslh'], '你在阳台练托福口语，对面楼有人回答了你的问题。', { soc: 2, mood: 1 }, { r: 1 }],
-    [['eap1'], '第一次按 APA 格式写参考文献，正文写了一小时，参考文献写了两小时。', { gpa: 0.6, liver: -1 }],
+    ['eap1', '第一次按 APA 格式写参考文献，正文写了一小时，参考文献写了两小时。', { gpa: 0.6, liver: -1 }],
+    ['eap2', 'EAP 听学术讲座做笔记。你记了满满一页，最后发现记的全是“um”。', { gpa: -0.4, mood: 1 }],
+    ['lit1', 'English Lit 的 Movie Project，你们把《奥德赛》拍成了短片。海上风暴由一台电风扇出演。', { gpa: 1.2, soc: 1, mood: 1 }, { r: 1 }],
+    ['lit2', 'English Lit 课讨论主角为什么不回家。你说可能是地铁太久了，全班点头。', { gpa: 0.6, mood: 1 }],
+    [['lit1', 'lit2'], 'English Lit 要分析 character archetype。你分析了室友，结论是“导师型”，因为 TA 总在睡觉。', { gpa: 0.8, buddy: 1, mood: 1 }],
     ['ecch', 'ECC 的 oral defense，老师问：“Why?” 你答了。老师又问：“Why?” 你开始怀疑人生。', { brain: 1, gpa: 0.5 }],
     ['ecch', 'ECC 小组辩论，你抽到了自己完全不同意的那一方，然后说服了自己。', { soc: 1, gpa: 1 }],
     ['preap', 'Pre-AP 随堂小测，考书里的情节。你看了电影版。电影改了结局。', { gpa: -0.8, mood: 1 }],
