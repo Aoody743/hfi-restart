@@ -36,7 +36,7 @@
     const got = Object.keys(save.ends).length;
     show(`<div class="home">${matrix()}<h1>重开模拟器</h1><p class="say">三年，或者四年。这次一定不熬夜。</p>
       <div class="menu"><button class="go" id="a">${save.runs ? '再重开一次' : '立即重开'}</button><button class="alt" id="b">直接选个人设</button>
-      <div class="row"><button class="link" id="c">结局图鉴 ${got}/${H.endings.length}</button><span>${save.runs ? `已重开 ${save.runs} 次` : ''}</span></div></div></div>`, () => {
+      <div class="row"><button class="link" id="c">结局图鉴 ${got}/${H.endings.length}</button><span>${save.runs ? `已重开 ${save.runs} 次` : ''}</span></div><nav class="games" aria-label="另外两个游戏"><a href="https://hbti.hfi.one/">HBTI 人格测试</a><a href="https://neigui.hfi.one/">Group Project 有内鬼</a></nav></div></div>`, () => {
       $('#a').onclick = () => wipe(talents); $('#b').onclick = personas; $('#c').onclick = book;
     });
   }
@@ -194,7 +194,7 @@
       <h3>毕业时的你</h3><div class="nums"><div>GPA<b>${g.gpa.toFixed(1)}</b></div><div>Weighted<b>${g.weighted ? g.weighted.toFixed(2) : '—'}</b></div><div>SAT<b>${g.sat || '—'}</b></div><div>TOEFL<b>${g.toefl || '—'}</b></div><div>活动<b>${g.act}</b></div><div>宿舍分<b>${g.f.commuter ? '走读' : g.dorm}</b></div></div>
       ${g.talents.length ? `<h3>带一个天赋去下辈子</h3><div class="keep">${g.talents.map((t) => `<button data-id="${t.id}" aria-pressed="false"><span class="bub"></span>${esc(t.n)}</button>`).join('')}</div>` : ''}
       ${fresh.length ? `<h3>图鉴新增 ${fresh.length} 个</h3><p>${fresh.map((e) => esc(e.n)).join('、')}</p>` : ''}
-      <button class="link" id="home" style="margin-top:14px">回首页</button></div>
+      <h3>还可以玩</h3><nav class="games" aria-label="另外两个游戏"><a href="https://hbti.hfi.one/">HBTI 人格测试</a><a href="https://neigui.hfi.one/">Group Project 有内鬼</a></nav><button class="link" id="home" style="margin-top:14px">回首页</button></div>
       <div class="foot"><button class="alt" id="pic">存图分享</button><button class="go" id="again">再重开一次</button></div>`, () => {
       const kp = $('.keep');
       if (kp) kp.onclick = (e) => { const b = e.target.closest('button'); if (!b) return; save.keep = save.keep === b.dataset.id ? null : b.dataset.id; store(); $$('button', kp).forEach((x) => { const y = x.dataset.id === save.keep; x.classList.toggle('on', y); x.setAttribute('aria-pressed', y); }); };
@@ -212,7 +212,7 @@
     const c = document.createElement('canvas'), x = c.getContext('2d'); c.width = 1080; c.height = 1440;
     const song = '"Songti SC","STSong","Noto Serif SC","SimSun",serif', hei = '"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif';
     const T = (t, X, Y, font, col = '#2a2c33', al = 'left') => { x.font = font; x.fillStyle = col; x.textAlign = al; x.fillText(t, X, Y); };
-    const wrap = (t, X, Y, w, lh, font, col) => { x.font = font; let l = ''; for (const ch of t) { if (x.measureText(l + ch).width > w && !'，。！？：”、'.includes(ch)) { T(l, X, Y, font, col); Y += lh; l = ''; } l += ch; } T(l, X, Y, font, col); return Y + lh; };
+    const wrap = (t, X, Y, w, lh, font, col) => { x.font = font; let l = ''; for (const ch of t) { if (x.measureText(l + ch).width > (Y > 1175 ? Math.min(w, 840 - X) : w) && !'，。！？：”、'.includes(ch)) { T(l, X, Y, font, col); Y += lh; l = ''; } l += ch; } T(l, X, Y, font, col); return Y + lh; };
     x.fillStyle = '#fdfdfb'; x.fillRect(0, 0, 1080, 1440);
     for (let i = 0; i < g.length; i++) { x.fillStyle = i <= g.t ? '#2a2c33' : '#f3b9c5'; x.fillRect(28, 60 + i * (1330 / g.length), i % 12 ? 26 : 38, 12); }
     T(`HFI重开模拟器`, 100, 108, `600 34px ${hei}`, '#b92f4e'); T(`第 ${save.runs} 次重开`, 1020, 108, `400 30px ${hei}`, '#62656f', 'right');
@@ -233,7 +233,8 @@
       const inn = offs.filter((o) => o.res === 'in').slice(0, 5).map((o) => o.name);
       if (offs.length) { T(inn.length ? '录取' : '申请', 100, y, `600 30px ${hei}`, '#2456a8'); y = wrap(inn.length ? inn.join('、') : `${offs.length} 所，全聚德`, 200, y, 820, 48, `600 34px ${hei}`, '#2a2c33') + 18; }
       if (f.also.length && y < 1290) { T('还有', 100, y, `600 30px ${hei}`, '#b92f4e'); wrap(f.also.map((e) => e.n).join('、'), 200, y, 820, 46, `400 32px ${hei}`, '#2a2c33'); }
-      T('非官方', 1020, 1395, `400 24px ${hei}`, '#62656f', 'right');
+      { const [N, hex] = QR, bits = [...hex].map((h) => parseInt(h, 16).toString(2).padStart(4, '0')).join(''), u = Math.floor(160 / N), S = N * u; x.fillStyle = '#2a2c33'; for (let i = 0; i < N * N; i++) if (bits[i] === '1') x.fillRect(1020 - S + (i % N) * u, 1355 - S + (i / N | 0) * u, u, u); }
+      T('restart.hfi.one', 1020, 1395, `600 24px ${hei}`, '#2a2c33', 'right'); T('非官方', 100, 1395, `400 24px ${hei}`, '#62656f');
       const url = c.toDataURL('image/png'), d = document.createElement('div'); d.className = 'pic'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '分享图');
       d.innerHTML = `<img src="${url}" alt="成绩单：${esc(f.main.n)}"><p>手机长按图片保存</p><div><a class="go" href="${url}" download="HFI重开-${esc(f.main.n)}.png">下载图片</a><button class="alt">关闭</button></div>`;
       const shut = () => { d.remove(); removeEventListener('keydown', k); const b = $('#pic'); b && b.focus(); }, k = (e) => e.key === 'Escape' && shut();

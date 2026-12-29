@@ -2,7 +2,7 @@
 
 在 HFI 重开一次。抽天赋、涂点数，然后看着三年或者四年自己过去：选课、宿舍、国际日、AP、申请季，和后门的卤肉饭。
 
-**[开始玩](https://aoody743.github.io/hfi-restart/)**
+**[开始玩](https://restart.hfi.one/)**
 
 - 一局大约一分钟，自动播放，中间只有几个选择
 - 三年制和四年制是两套课表：三年制 Y10 上 Pre-AP English；四年制上 Year 9、Year 10 English Literature 和 Introduction to History
