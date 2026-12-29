@@ -68,7 +68,7 @@
       Object.keys(H.ATTRS).forEach((k) => (this[k] = attrs[k] || 0));
       this.talents.forEach((t) => t.fx && this.apply(t.fx, true));
       Object.keys(H.ATTRS).forEach((k) => (this[k] = Math.max(1, this[k])));
-      if (this.four && this.brain + this.r() * 6 >= 9.5) this.f.honor = 1;   // 四年制里走荣誉课程的，Y10 就能上 AP
+      if (this.four && this.brain + this.r() * 6 >= 11.8) this.f.early = 1;   // 四年制里少数人 Y10 就选 AP
       if (this.has('commute')) this.f.commuter = 1;
       if (this.has('coin')) this.apply(this.chance(0.5) ? { luck: 3, mood: 2 } : { luck: -2, mood: -1 }, true);
       this.gpa = clamp(this.gpaTarget() + (this.r() * 4 - 2) + this.gpa, 60, 99);

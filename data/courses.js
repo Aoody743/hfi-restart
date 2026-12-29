@@ -11,7 +11,7 @@
     phys1: C('Physics 9', 'js', 'brain', '和三年制同一本教材，两年慢慢讲'), phys2: C('Physics 10', 'js', 'brain', '从电场讲到波粒二象性'), physh: C('Physics', 'hn', 'brain', '有时候一节课就是一个单元'),
     chem1: C('Chemistry 9', 'js', 'brain', '氧化还原、离子反应，从头开始'), chem2: C('Chemistry 10', 'js', 'brain', '有机化学登场，六边形变多'), chemh: C('Chemistry', 'hn', 'brain', '必修加选必，一年讲完'),
     bio1: C('Biology 9', 'js', 'liver', '细胞，和做不完的手抄报'), bio2: C('Biology 10', 'js', 'liver', '孟德尔的豌豆，和你的头发'), bioh: C('Biology', 'hn', 'liver', '记忆型理科，project 很多'),
-    esl1: C('ESL 9', 'ad', 'liver', '背词、阅读、写作，为托福铺路'), esl2: C('ESL 10', 'ad', 'liver', '托福听说读写轮着来'), eslh: C('ESL', 'hn', 'liver', '托福词汇几乎每周考一次'),
+    esl1: C('General English 9', 'ad', 'liver', '背词、阅读、写作，为托福铺路'), esl2: C('General English 10', 'ad', 'liver', '托福听说读写轮着来'), eslh: C('General English 10', 'hn', 'liver', '托福词汇几乎每周考一次'),
     eap1: C('EAP 9', 'ad', 'soc', '主题是自然科学，会写第一篇论文'), eap2: C('EAP 10', 'ad', 'soc', '学术文章越来越长，参考文献也是'), ecch: C('ECC', 'hn', 'soc', '演讲、辩论、论文、答辩，全是小组活'),
     lit1: C('Year 9 English Literature', 'ad', 'mood', '读诗和小说，project 占分很重'), lit2: C('Year 10 English Literature', 'ad', 'mood', '接着读，这次要写出作者没说的话'), preap: C('Pre-AP English', 'hn', 'mood', '连小测都算进 GPA，虽然占比小'),
     cn9: C('Intro to Chinese Literature', 'ad', 'mood', '老师自编教材，听课像听故事'), cn10: C('Classical Chinese Literature', 'ad', 'mood', '背诗，然后把古人魔改一遍'), hist0: C('Introduction to History', 'ad', 'brain', '上 AP History 之前的热身'), geo: C('会考 Geography', 'ex', 'brain', '分得清洋流，分不清东南西北'),
@@ -60,15 +60,18 @@
     return o.concat(some(s, SPORT, 1));
   };
   /* Y9、Y10 的课学校排好，三年制和四年制是两套课：
-     三年制 Y10：一年学完的 Honor 理科、ESL、ECC、Pre-AP English。
-     四年制：Y9 加 Y10 分两年上，英语是 Year 9 / Year 10 English Literature 和 EAP，没有 Pre-AP English；Y10 有 Introduction to History。
-     四年制里 Y9 上荣誉课程的（ECC 也在 Y9 上完），Y10 才能提前选 AP。 */
+     Y9：大家都一样。英语是 General English、EAP、Year 9 English Literature。
+     三年制 Y10：大家都一样，理科一年学完，英语是 General English、ECC、Pre-AP English；第二外语可选。
+     四年制 Y10：接着 Y9 的课，加 Introduction to History；第二外语可选；少数人（s.f.early）选一到三门 AP。
+     AP Calculus BC 代替 Math 10，AP Physics 2 代替 Physics 10，其他 AP 是多上的。 */
+  H.EARLY = ['calcbc', 'phy2', 'sem', 'hug', 'macro', 'micro'];
   H.fixedPlan = (s, y) => {
-    if (y === 9) return { main: [...(s.f.honor ? ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch'] : ['math1', 'phys1', 'chem1', 'bio1', 'esl1', 'eap1']), 'lit1'], rest: ['cn9', ...some(s, ['pot', 'mus'], 1), ...some(s, ['cook', 'tidy'], 1), 'pe'] };
-    if (!s.four) return { main: ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'preap'], rest: ['cn10', 'geo', 'pe'], show: ['preap', ...some(s, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch'], 2)] };
-    const tail = ['cn10', 'geo', ...some(s, [...LANG, 'cook', 'tidy'], 1), ...some(s, SPORT, 1)];
-    if (s.f.honor) return { main: ['calcbc', 'phy2', ...(s.chance(0.7) ? ['sem', ...some(s, ['hug', 'macro', 'micro'], 1)] : some(s, ['hug', 'macro', 'micro'], 2)), 'hist0', 'lit2'], rest: tail };
-    return { main: ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'eap2', 'lit2', 'hist0'], rest: tail, show: ['lit2', 'hist0', ...some(s, ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'eap2'], 1)] };
+    if (y === 9) return { main: ['math1', 'phys1', 'chem1', 'bio1', 'esl1', 'eap1', 'lit1'], rest: ['cn9', ...some(s, ['pot', 'mus'], 1), ...some(s, ['cook', 'tidy'], 1), 'pe'] };
+    const lang = s.chance(0.5) ? [s.pick(LANG)] : [];
+    if (!s.four) return { main: ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'preap'], rest: ['cn9', 'geo', ...lang, 'pe'], show: ['preap', 'ecch', ...some(s, ['mathh', 'physh', 'chemh', 'bioh'], 1)] };
+    const ap = s.f.early ? some(s, H.EARLY, 1 + Math.floor(s.r() * 3)) : [], has = (id) => ap.includes(id);
+    const core = [...(has('calcbc') ? [] : ['math2']), ...(has('phy2') ? [] : ['phys2']), 'chem2', 'bio2', 'esl2', 'eap2'];
+    return { main: [...ap, ...core, 'lit2', 'hist0'], rest: ['cn10', 'geo', ...lang, ...(s.chance(0.3) ? some(s, ['cook', 'tidy'], 1) : []), ...some(s, SPORT, 1)], show: [...ap, 'lit2', 'hist0', ...some(s, core, ap.length ? 0 : 1)] };
   };
 
   /* 选课方案：must 必有，再从 from 里抽，凑到 n 门。不管哪个方向，数学、理科、社科都得有（见 build）。上过的课不会再出现。 */
@@ -84,7 +87,7 @@
     P('思考人生', ['phil', 'psych'], ['soci', 'lit', 'logic', 'arth', 'film', 'stat', 'env'], 5, 'mood', 5, '你开始用“这取决于你怎么定义”回答一切问题，包括吃什么。', '你问自己为什么要选这门课，发现这就是考题。'),
     P('文艺复兴', ['arth', 'film'], ['music', 'lit', 'drama', 'euro', 'stat', 'env'], 5, 'mood', 5, '你在走廊看到一道光，停下来看了五分钟。迟到了，但是很美。', '你以为会很轻松。两百五十件作品和一叠影评不这么认为。'),
     P('懂一点美国', ['ush', 'lang'], ['macro', 'psych', 'soci', 'calcab', 'stat', 'env'], 5, 'liver', 6, '你连独立宣言是谁交的初稿都知道，只是不知道今天星期几。', '你把两位姓罗斯福的总统写成了一个人。'),
-    P('科研预备', ['sem', 'stat'], ['bio', 'psych', 'world', 'calcbc', 'env'], 4, 'soc', 6, '小组四个人都干活。你怀疑这是实验的一部分。', '你的研究问题被打回来五次。第六次，老师说：“接近了。”', { if: (s) => s.f.honor && !s.done('sem') }),
+    P('科研预备', ['sem', 'stat'], ['bio', 'psych', 'world', 'calcbc', 'env'], 4, 'soc', 6, '小组四个人都干活。你怀疑这是实验的一部分。', '你的研究问题被打回来五次。第六次，老师说：“接近了。”', { if: (s) => s.f.early && !s.done('sem') }),
     P('论文人', ['res'], ['stat', 'psych', 'lang', 'bio', 'lit'], 3, 'liver', 6, '你为一个小问题写了五千词。答辩时你是全场最懂它的人。', '问卷发了三百份，回来十二份，其中四份是妈妈的朋友。', { if: (s) => s.done('sem'), r: 1 }),
     P('六门全开', [], ['calcbc', 'chem', 'pcm', 'bio', 'world', 'lang', 'csa', 'micro', 'psych', 'stat'], 6, 'liver', 8, '老师问你确定吗，你说确定。你确实是神，黑眼圈也是。', '第三周分不清 Calc 和 Micro，第五周分不清周三和周四。', { r: 2 }),
     P('活着就好', [], ['calcab', 'stat', 'env', 'psych', 'film', 'hug', 'biz', 'soci'], 3, 'mood', 3, '你在日历上给午睡建了一个重复日程。', '你以为留出来的时间会变成休息，它变成了手机。', { fx: { mood: 1, liver: 1 } }),
@@ -101,7 +104,7 @@
     const add = (id) => { if (id && ok(id)) ids.push(id); };
     const need = (area) => {
       if (ids.some((id) => H.AREA[area].includes(id))) return;
-      const all = H.AREA[area].filter((id) => ok(id) && (id !== 'mult' || s.f.honor || s.brain >= 9 || s.done('stat'))), mine = all.filter((id) => p.from.includes(id));
+      const all = H.AREA[area].filter((id) => ok(id) && (id !== 'mult' || s.f.early || s.brain >= 9 || s.done('stat'))), mine = all.filter((id) => p.from.includes(id));
       add(s.pick(mine.length && s.chance(area === 'sci' ? 0.35 : 0.8) ? mine : all));
     };
     const phys = p.must.includes('pcm') && !CALC.some((id) => s.done(id));
@@ -131,7 +134,7 @@
     [['chem1', 'chem2', 'chemh'], 'Chemistry 课介绍一位诺贝尔奖得主。你讲得太投入，全班以为你们认识。', { gpa: 1, soc: 1 }],
     [['bio1', 'bio2', 'bioh'], 'Bio project 做细胞模型。你用果冻做细胞质，交上去之前室友吃掉了线粒体。', { gpa: 0.4, buddy: 1, mood: 1 }, { r: 1 }],
     [['bio1', 'bio2', 'bioh'], '你画 Bio 海报画到深夜，叶绿体画得过于可爱，被老师贴在了走廊。', { gpa: 1, act: 1 }],
-    [['esl1', 'esl2', 'eslh'], 'ESL 口语课转盘抽人。它转了三圈，慢慢停在你的名字上，像命运。', { soc: 1, mood: -1 }],
+    [['esl1', 'esl2', 'eslh'], 'General English 口语课转盘抽人。它转了三圈，慢慢停在你的名字上，像命运。', { soc: 1, mood: -1 }],
     [['esl1', 'esl2', 'eslh'], '你在阳台练托福口语，对面楼有人回答了你的问题。', { soc: 2, mood: 1 }, { r: 1 }],
     ['eap1', '第一次按 APA 格式写参考文献，正文写了一小时，参考文献写了两小时。', { gpa: 0.6, liver: -1 }],
     ['eap2', 'EAP 听学术讲座做笔记。你记了满满一页，最后发现记的全是“um”。', { gpa: -0.4, mood: 1 }],

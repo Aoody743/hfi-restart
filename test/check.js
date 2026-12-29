@@ -24,15 +24,19 @@ for (let i = from; i < from + N; i++) {
     if (o.choice) { all.push({ m: g.m, txt: o.choice.txt || '' }); take(g.choose(Math.floor(r() * o.choice.opts.length))); }
   }
   if (guard >= 200) fail('never ends', i);
-  const C = (y) => (g.courses[y] || []).map((c) => c.id), h = !!g.f.honor;
+  const C = (y) => (g.courses[y] || []).map((c) => c.id), h = !!g.f.early;
   const y9 = C(9), y10 = C(10), y11 = C(11), y12 = C(12);
   if (!four && y9.length) fail('3-year has Y9', i);
   // Y9、Y10 的必上课一门不多、一门不少（照课程地图）
   const core = (l, want, extra, k) => { if (!l.length) return; want.forEach((id) => l.includes(id) || fail(`${k} without ${id}`, i)); l.forEach((id) => want.includes(id) || extra.includes(id) || fail(`${k} takes ${id}`, i)); };
-  const TAIL = ['fr', 'de', 'es', 'jp', 'cook', 'tidy', 'badm', 'pp', 'foot', 'bask', 'fence', 'fris', 'rug', 'fit'], E9 = ['pot', 'mus', 'cook', 'tidy'];
-  if (!four) core(y10, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'preap', 'cn10', 'geo', 'pe'], [], '3-year Y10');
-  else if (h) { core(y9, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'lit1', 'cn9', 'pe'], E9, '4-year honors Y9'); core(y10, ['calcbc', 'phy2', 'lit2', 'hist0', 'cn10', 'geo'], ['sem', 'hug', 'macro', 'micro', ...TAIL], '4-year honors Y10'); }
-  else { core(y9, ['math1', 'phys1', 'chem1', 'bio1', 'esl1', 'eap1', 'lit1', 'cn9', 'pe'], E9, '4-year Y9'); core(y10, ['math2', 'phys2', 'chem2', 'bio2', 'esl2', 'eap2', 'lit2', 'hist0', 'cn10', 'geo'], TAIL, '4-year Y10'); }
+  const LANG = ['fr', 'de', 'es', 'jp'], TAIL = ['cook', 'tidy', 'badm', 'pp', 'foot', 'bask', 'fence', 'fris', 'rug', 'fit'];
+  if (LANG.filter((id) => y10.includes(id)).length > 1) fail('two second languages', i);
+  if (!four) core(y10, ['mathh', 'physh', 'chemh', 'bioh', 'eslh', 'ecch', 'preap', 'cn9', 'geo', 'pe'], LANG, '3-year Y10');
+  else {
+    core(y9, ['math1', 'phys1', 'chem1', 'bio1', 'esl1', 'eap1', 'lit1', 'cn9', 'pe'], ['pot', 'mus', 'cook', 'tidy'], '4-year Y9');
+    core(y10, [y10.includes('calcbc') ? 'calcbc' : 'math2', y10.includes('phy2') ? 'phy2' : 'phys2', 'chem2', 'bio2', 'esl2', 'eap2', 'lit2', 'hist0', 'cn10', 'geo'], [...LANG, ...TAIL, 'sem', 'hug', 'macro', 'micro'], '4-year Y10');
+    if (y10.length) { seen.four = (seen.four || 0) + 1; if (STAR.some((id) => y10.includes(id))) seen.early = (seen.early || 0) + 1; }
+  }
   const Y910 = ['math1', 'math2', 'mathh', 'phys1', 'phys2', 'physh', 'chem1', 'chem2', 'chemh', 'bio1', 'bio2', 'bioh', 'esl1', 'esl2', 'eslh', 'eap1', 'eap2', 'ecch', 'lit1', 'lit2', 'preap', 'hist0', 'cn9', 'cn10', 'geo'];
   [...y11, ...y12].forEach((id) => Y910.includes(id) && fail('Y9/Y10 course later: ' + id, i));
   // 骆驼彩蛋：只有三年制，30%，真的加 20 分
@@ -40,8 +44,8 @@ for (let i = from; i < from + N; i++) {
   if (!four) { seen.three = (seen.three || 0) + 1; if (met) seen.camel = (seen.camel || 0) + 1; }
   if (g.f.camel) { seen.rode = (seen.rode || 0) + 1; const mk = g.courses[10].find((c) => c.id === 'preap').g; if (y11.length && mk < 70) fail('camel gave no credit', mk); if (!all.some((e) => e.card === 'marks' && e.rows.some((r) => /骆驼 \+20/.test(r.n))) && y11.length) fail('no camel on the report card', i); }
   [y9, y11, y12].forEach((l) => ['preap', 'hist0'].forEach((id) => l.includes(id) && fail(id + ' outside Y10', i)));
-  if (!h) STAR.forEach((id) => y10.includes(id) && fail('non honor Y10 takes ' + id, i));
-  if (y11.includes('sem') && !h) fail('Seminar without honor', i);
+  if (!h) STAR.forEach((id) => y10.includes(id) && fail('Y10 AP without early flag:  ' + id, i));
+  if (y11.includes('sem') && !h) fail('Seminar without early flag', i);
   if ([...y11, ...y12].includes('res') && ![...y10, ...y11].includes('sem')) fail('Research without Seminar', i);
   [[11, [y9, y10], y11], [12, [y9, y10, y11], y12]].forEach(([y, before, now]) => {
     if (!now.length) return; const got = (id) => now.includes(id) || before.flat().includes(id);
@@ -73,5 +77,6 @@ for (let i = from; i < from + N; i++) {
 const pct = (f) => Math.round(gpas.filter(f).length / gpas.length * 100);
 console.log(`GPA 93+ ${pct((x) => x >= 93)}%  90+ ${pct((x) => x >= 90)}%  80+ ${pct((x) => x >= 80)}%`);
 console.log(N, 'lives,', Object.keys(seen).length, 'different entries,', seen.transfer || 0, 'transfers');
+console.log(`四年制 Y10 有 ${(seen.early / seen.four * 100).toFixed(0)}% 的人选了 AP`);
 console.log(`骆驼：三年制 ${seen.three} 人里 ${(seen.camel / seen.three * 100).toFixed(1)}% 遇到，${seen.rode} 人真的带了`);
 Object.keys(bad).length ? (console.log(bad), process.exitCode = 1) : console.log('all rules hold');
