@@ -233,7 +233,7 @@
       const inn = offs.filter((o) => o.res === 'in').slice(0, 5).map((o) => o.name);
       if (offs.length) { T(inn.length ? '录取' : '申请', 100, y, `600 30px ${hei}`, '#2456a8'); y = wrap(inn.length ? inn.join('、') : `${offs.length} 所，全聚德`, 200, y, 820, 48, `600 34px ${hei}`, '#2a2c33') + 18; }
       if (f.also.length && y < 1290) { T('还有', 100, y, `600 30px ${hei}`, '#b92f4e'); wrap(f.also.map((e) => e.n).join('、'), 200, y, 820, 46, `400 32px ${hei}`, '#2a2c33'); }
-      T('校友自制，非官方', 1020, 1395, `400 24px ${hei}`, '#62656f', 'right');
+      T('非官方', 1020, 1395, `400 24px ${hei}`, '#62656f', 'right');
       const url = c.toDataURL('image/png'), d = document.createElement('div'); d.className = 'pic'; d.setAttribute('role', 'dialog'); d.setAttribute('aria-label', '分享图');
       d.innerHTML = `<img src="${url}" alt="成绩单：${esc(f.main.n)}"><p>手机长按图片保存</p><div><a class="go" href="${url}" download="HFI重开-${esc(f.main.n)}.png">下载图片</a><button class="alt">关闭</button></div>`;
       const shut = () => { d.remove(); removeEventListener('keydown', k); const b = $('#pic'); b && b.focus(); }, k = (e) => e.key === 'Escape' && shut();

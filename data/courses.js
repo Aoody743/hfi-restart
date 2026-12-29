@@ -36,7 +36,7 @@
   const only = { preap: 'Y10', hist0: '四年制 Y10', sem: '四年制', res: '四年制' };
   Object.keys(only).forEach((k) => (H.courses[k].only = only[k]));
   /* 只有 Pass / Fail、不算进 GPA 的课。要增减，改这一行就行。 */
-  H.PF = ['geo', 'hk11', 'hk12', 'pot', 'mus', 'drama', 'dance', 'musc', 'cook', 'tidy', 'pe', 'badm', 'pp', 'foot', 'bask', 'fence', 'fris', 'rug', 'fit'];
+  H.PF = ['geo', 'hk11', 'hk12', 'fr', 'de', 'es', 'jp', 'pot', 'mus', 'drama', 'dance', 'musc', 'cook', 'tidy', 'pe', 'badm', 'pp', 'foot', 'bask', 'fence', 'fris', 'rug', 'fit'];
   H.PF.forEach((k) => (H.courses[k].pf = 1));
   /* 毕业要求的几个方向 */
   H.AREA = {
