@@ -125,11 +125,12 @@
   day('course', 12, { art: 'book', pre: move, ask: 'always' }, [
     '选课系统九点开放。八点五十九分，全年级的呼吸都停了。', '从今天起走班制，课表自己定。你盯着选课单，像在看菜单，只是每道菜都会咬人。',
     '学长递给你一张纸，写着哪些课是坑。背面还有字：“其实都是。”', '选课。AP 有二十多门，一天只有二十四小时。你先算了一下睡觉的部分，然后把它划掉了。',
+    '你想只选理科，选课单不同意：English 和 Math 每年都要，Social Science、Science、Arts 一个都不能少。这叫全面发展。', '你想彻底告别数学。选课单说，Math 每年都要上。你和数学对视了一眼，谁也没说话。',
     '选课指导问你将来想学什么。你说还没想好。TA 说：“那今天想一下，三点截止。”',
   ], (s) => H.planOpts(s, 11));
 
   /* ── SAT ── */
-  const base = (s) => 1090 + Math.min(s.brain, 12) * 31 + Math.min(s.liver, 10) * 8 + (s.has('lang') ? 90 : 0);
+  const base = (s) => 1148 + Math.min(s.brain, 12) * 30 + Math.min(s.liver, 10) * 8 + (s.has('lang') ? 90 : 0);
   const go = (s, add) => { s.sat = H.clamp(Math.round((base(s) + add + (s.r() - 0.5) * 90) / 10) * 10, 900, 1580); };
   const line = (s) => (s.sat >= 1500 ? `出分：${s.sat}。你把手机递给同桌确认了三遍。` : s.sat >= 1350 ? `出分：${s.sat}。还行，但“还行”在 HFI 是一个很复杂的词。` : `出分：${s.sat}。你安慰自己，这只是第一次。`);
   const sat = (add, story) => ({ txt: (s) => { go(s, add); return story + line(s); }, fx: (s) => ({ mood: s.sat >= 1500 ? 2 : s.sat >= 1350 ? 0 : -1 }) });
@@ -161,7 +162,7 @@
     { txt: 'Y12 开学。别人在背单词，你在给别人的单词本画插图。', fx: { mood: 2, soc: 1 } }], { if: (s) => s.sat >= 1500 });
 
   /* ── 托福 ── */
-  const tf = (a, b) => (s) => { s.toefl = H.clamp(Math.round(86 + Math.min(s.brain, 12) * 2 + Math.min(s.liver, 10) * 0.5 + (s.has('lang') ? 6 : 0) + (s.r() - 0.5) * 12), 78, 119); return `${a}托福出分：${s.toefl}。${s.toefl >= 108 ? b[0] : s.toefl >= 100 ? b[1] : b[2]}`; };
+  const tf = (a, b) => (s) => { s.toefl = H.clamp(Math.round(92.5 + Math.min(s.brain, 12) * 2 + Math.min(s.liver, 10) * 0.5 + (s.has('lang') ? 6 : 0) + (s.r() - 0.5) * 12), 78, 119); return `${a}托福出分：${s.toefl}。${s.toefl >= 108 ? b[0] : s.toefl >= 100 ? b[1] : b[2]}`; };
   say('toefl', 13, [
     { txt: tf('', ['你截了图，又觉得发出去太张扬，于是只发给了十二个人。', '过百了。你把背词 App 卸载，十分钟后又装了回来，SAT 还要用。', '离目标差一点点。你又约了一场，考位在另一个城市。']), fx: { brain: 1 } },
     { txt: tf('口语考试时，隔壁的人在大声描述自己的家乡，你听得入了神。', ['看来入神也没耽误。', '还行，至少你现在很了解 TA 的家乡。', '下次，你决定先描述自己的家乡。']), fx: { mood: 1 } },

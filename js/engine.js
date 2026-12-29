@@ -38,6 +38,7 @@
     return out;
   };
 
+  H.points = (g) => { const c = [[93, 4], [90, 3.7], [87, 3.3], [83, 3], [80, 2.7], [77, 2.3], [73, 2], [70, 1.7], [67, 1.3], [63, 1], [60, 0.7]].find((x) => g >= x[0]); return c ? c[1] : 0; };
   H.fill = (t, four) => t.replace(/\{n\}/g, four ? '四' : '三');
   H.when = (m) => ({ year: 10 + Math.floor(m / 12), month: ((((7 + m) % 12) + 12) % 12) + 1 });
 
@@ -82,7 +83,8 @@
     chance(p) { return this.r() < p; }
     pick(list) { return H.pick(list, this.r); }
     count(k, d = 1) { return (this.n[k] = (this.n[k] || 0) + d); }
-    gpaTarget() { return 71 + Math.min(this.brain, 13) * 1.45 + Math.min(this.liver, 11) * 0.75 + Math.min(this.mood, 10) * 0.35; }
+    /* 目标分布：大约 10% 的人 93 以上（全 A），20% 的人 90 以上，多数人 80 以上 */
+    gpaTarget() { return 58.7 + Math.min(this.brain, 13) * 2.35 + Math.min(this.liver, 11) * 1.2 + Math.min(this.mood, 10) * 0.55; }
 
     apply(fx, quiet) {
       const shown = {};
@@ -121,19 +123,29 @@
     get aps() { return Object.values(this.courses).flat().filter((x) => x.ap); }
     enrol({ y, main, rest, show = main }) {
       this.courses[y] = main.concat(rest).map((id) => ({ id, g: 0, ap: 0 }));
-      return { card: 'plan', title: `Y${y} 课表`, rows: show.map((id) => H.courses[id]), rest: main.filter((id) => !show.includes(id)).concat(rest).map((id) => H.courses[id].n) };
+      return { card: 'plan', title: `Y${y} 课表`, rows: show.map((id) => H.courses[id]), rest: main.filter((id) => !show.includes(id)).concat(rest).filter((id) => !H.courses[id].pf).map((id) => H.courses[id].n), pf: rest.filter((id) => H.courses[id].pf).map((id) => H.courses[id].n) };
     }
-    /* 学年末：每门课出一个百分制成绩，围绕 GPA 和这门课吃的属性上下浮动 */
+    /* 学年末：算分的课出百分制成绩，平均下来就是现在的 GPA；P/F 的课只有过或者不过 */
     mark(y) {
       const l = this.courses[y];
       if (!l) return null;
-      l.forEach((x) => { const c = H.courses[x.id]; x.g = Math.round(clamp(this.gpa + (Math.min(this[c.k], 11) - 6) * 0.55 + (c.lv === 'ex' ? 3 : c.lv === 'ap' ? -1 : 0) + (this.r() - 0.5) * 9, 52, 100)); });
-      return { card: 'marks', title: `Y${y} 成绩单`, rows: l.map((x) => ({ n: H.courses[x.id].n, v: x.g })) };
+      const scored = l.filter((x) => !H.courses[x.id].pf);
+      const off = scored.map((x) => (Math.min(this[H.courses[x.id].k], 11) - 6) * 0.45 + (H.courses[x.id].lv === 'ex' ? 1.5 : 0) + (this.r() - 0.5) * 9);
+      const mid = off.reduce((n, v) => n + v, 0) / off.length;
+      scored.forEach((x, i) => { x.g = Math.round(clamp(this.gpa + off[i] - mid, 50, 100)); });
+      l.forEach((x) => { if (H.courses[x.id].pf) x.pf = this.chance(this.liver <= 2 ? 0.05 : 0.004) ? 'F' : 'P'; });
+      return { card: 'marks', title: `Y${y} 成绩单`, rows: l.map((x) => ({ n: H.courses[x.id].n, v: x.pf || x.g })) };
+    }
+    /* 成绩单上的加权 GPA：百分制换 4.0，AP、Honors、Advanced、Accelerated 加 1.0，P/F 不算 */
+    get weighted() {
+      const l = Object.values(this.courses).flat().filter((x) => x.g);
+      if (!l.length) return 0;
+      return l.reduce((n, x) => { const p = H.points(x.g); return n + p + (p && H.courses[x.id].lv !== 'ex' ? 1 : 0); }, 0) / l.length;
     }
     apOut(y) {
       const l = (this.courses[y] || []).filter((x) => H.courses[x.id].lv === 'ap');
       if (!l.length) return null;
-      l.forEach((x) => { const v = (x.g - 71) / 6.2 + this.luck * 0.1 + (this.r() - 0.5) * 2.2; x.ap = v > 2.9 ? 5 : v > 1.8 ? 4 : v > 0.2 ? 3 : v > -0.8 ? 2 : 1; });
+      l.forEach((x) => { const v = (x.g - 70) / 9 + this.luck * 0.1 + (this.r() - 0.5) * 2.2; x.ap = v > 1.55 ? 5 : v > 0.65 ? 4 : v > -0.1 ? 3 : v > -0.6 ? 2 : 1; });
       return { card: 'ap', title: 'AP 出分', rows: l.map((x) => ({ n: H.courses[x.id].n.replace('AP ', ''), v: x.ap })) };
     }
 
@@ -312,7 +324,7 @@
 
     /* 申请实力，大约 0–110 */
     power() {
-      return clamp((this.gpa - 78) * 1.9, 0, 40) + clamp(((this.sat || 1150) - 1150) / 450, 0, 1) * 28 +
+      return clamp((this.gpa - 73) * 1.6, 0, 38) + clamp(((this.sat || 1200) - 1200) / 400, 0, 1) * 28 +
         Math.min(this.act, 13) * 1.9 + Math.min(this.aps.filter((x) => x.ap >= 4).length, 6) * 0.8 + Math.min(this.essay, 10) * 1.2 + this.luck * 1.5;
     }
     applyTo(tier, bonus = 0) {

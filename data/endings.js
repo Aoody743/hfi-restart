@@ -16,7 +16,7 @@
     { id: 'lurou', pri: 76, r: 2, n: '卤肉饭名誉股东', d: '{n}年下来，你贡献了老板一台新电饭煲。毕业那天他给你加了两个蛋，没收钱。', if: (s) => (s.n.lrf || 0) >= 5 },
     { id: 'printer', pri: 75, r: 2, n: '打印机低语者', d: '你毕业后第二天，打印机就坏了。至今没人修好。', if: (s) => (s.n.printer || 0) >= 3 },
     { id: 'tag', pri: 74, r: 2, n: '抓人传说', d: '后来的每一届定位抓人，都有人讲起你在那栋楼里消失四十分钟的故事。', if: (s) => s.f.tagwin && s.liver >= 5 },
-    { id: 'ap5', pri: 73, r: 3, n: 'AP 收割机', d: '毕业时你手里有一叠 5 分。大学注册处的老师数了两遍，问你还需要来上大一吗。', if: (s) => s.aps.filter((x) => x.ap === 5).length >= 7 },
+    { id: 'ap5', pri: 73, r: 3, n: 'AP 收割机', d: '毕业时你手里有一叠 5 分。大学注册处的老师数了两遍，问你还需要来上大一吗。', if: (s) => s.aps.filter((x) => x.ap === 5).length >= 9 },
     { id: 'arts', pri: 47, r: 2, n: '文艺复兴人', d: 'Philosophy、Film Studies、Art History，你上了一堆别人说“没用”的课。后来最常想起来的，全是它们。', if: (s) => ['phil', 'film', 'arth', 'music', 'lit', 'soci', 'drama', 'dance', 'pot'].filter((c) => s.courses[12] && s.done(c)).length >= 4 },
     { id: 'ivy', pri: 60, r: 3, n: '梦校上岸', d: '页面弹出彩带的时候，你先截了图，然后才想起来要哭。', if: (s) => b(s) === 5 },
     { id: 'edcar', pri: 58, r: 2, n: 'ED 下车', d: '十二月就下车的人，学会了一项新技能：在还没放榜的同学面前控制表情。', if: (s) => s.f.edin },
@@ -33,6 +33,6 @@
     { id: 'late', pri: 20, r: 1, n: '迟到艺术家', d: '你累计迟到的时间，够看完一整部《甄嬛传》。', if: (s) => (s.n.late || 0) >= 5 },
     { id: 'clinic', pri: 18, r: 1, n: '校医室 VIP', d: '校医送了你一个保温杯，上面写着：“求你了，睡觉。”', if: (s) => (s.n.sick || 0) >= 3 },
     { id: 'broke', pri: 16, r: 0, n: '两袖清风', d: '毕业时你的余额是 3.50 元，刚好一瓶水。', if: (s) => s.cash <= 1 },
-    { id: 'normal', pri: 45, r: 0, n: '普通但完整', d: '没有传说，没有八卦，你就这样认真地过完了{n}年。', if: (s) => b(s) >= 1 && b(s) <= 3 && s.gpa >= 83 && s.gpa <= 90 && s.mood >= 4 && s.mood <= 7 && s.soc >= 4 && s.soc <= 8 },
+    { id: 'normal', pri: 45, r: 0, n: '普通但完整', d: '没有传说，没有八卦，你就这样认真地过完了{n}年。', if: (s) => b(s) >= 1 && b(s) <= 3 && s.gpa >= 79 && s.gpa <= 90 && s.mood >= 4 && s.mood <= 7 && s.soc >= 4 && s.soc <= 8 },
   ];
 })(typeof window === 'undefined' ? globalThis : window);

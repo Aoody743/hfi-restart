@@ -100,10 +100,10 @@
   const RES = { in: '录取', no: '拒', wl: 'Waitlist', df: 'Deferred' };
   const offerHTML = (o) => `<div class="of ${o.res}"><b>${esc(o.name)}</b><small>${o.round}${o.wl ? ' 候补转正' : ''}</small><span class="s">${RES[o.res]}</span></div>`;
   const fxHTML = (fx) => { const a = Object.entries(fx || {}); return a.length ? `<span class="fx">${a.map(([k, d]) => `<span${d < 0 ? ' class="n"' : ''}>${H.NAMES[k]}${d > 0 ? '+' : '−'}${Math.abs(d)}</span>`).join('')}</span>` : ''; };
-  const chip = (r, ap) => `<li class="${ap ? (r.v >= 4 ? 'hi' : r.v < 3 ? 'lo' : '') : r.v >= 95 ? 'hi' : r.v < 75 ? 'lo' : ''}">${esc(r.n)}<b>${r.v}</b></li>`;
-  const lvl = (c) => (c.lv === 'ap' ? '' : `<em>${H.LV[c.lv]}</em>`) + (c.only ? `<em class="only">${c.only}</em>` : '');
+  const chip = (r, ap) => `<li class="${ap ? (r.v >= 4 ? 'hi' : r.v < 3 ? 'lo' : '') : r.v === 'P' ? 'pf' : r.v >= 93 ? 'hi' : r.v === 'F' || r.v < 73 ? 'lo' : ''}">${esc(r.n)}<b>${r.v}</b></li>`;
+  const lvl = (c) => (c.lv === 'ap' ? '' : `<em>${H.LV[c.lv]}</em>`) + (c.pf ? '<em>P/F</em>' : '') + (c.only ? `<em class="only">${c.only}</em>` : '');
   const cardHTML = (e) => e.card === 'plan'
-    ? `<div class="card"><h4>${e.title}</h4><ul class="plan">${e.rows.map((c) => `<li><b>${esc(c.n)}</b>${lvl(c)}<span>${esc(c.d)}</span></li>`).join('')}</ul><p>还有：${e.rest.map(esc).join('、')}</p></div>`
+    ? `<div class="card"><h4>${e.title}</h4><ul class="plan">${e.rows.map((c) => `<li><b>${esc(c.n)}</b>${lvl(c)}<span>${esc(c.d)}</span></li>`).join('')}</ul><p>还有：${e.rest.map(esc).join('、')}</p>${e.pf.length ? `<p>只看 Pass / Fail：${e.pf.map(esc).join('、')}</p>` : ''}</div>`
     : `<div class="card"><h4>${e.title}</h4><ul class="chips">${e.rows.map((r) => chip(r, e.card === 'ap')).join('')}</ul></div>`;
   const entryHTML = (e) => e.offer ? offerHTML(e.offer) : e.card ? cardHTML(e) : `<div class="e r${e.r || 0}${e.alert ? ' alert' : ''}">${e.lead ? `<p class="ld">${esc(e.lead)}</p><p class="pk"><span class="bub on"></span>${esc(e.pick)}</p>` : ''}${e.talent ? `<span class="via">天赋【${esc(e.talent)}】发动：</span>` : ''}<span class="x">${esc(e.txt)}</span>${e.r >= 3 ? ' <span class="star">★ 罕见</span>' : ''}${fxHTML(e.fx)}</div>`;
   const mood = (g) => g.mood >= 10 ? 'grin' : g.liver <= 1 ? 'tired' : g.mood >= 7 ? 'smile' : g.mood >= 3 ? 'blank' : g.mood >= 1 ? 'sad' : 'cry';
@@ -190,8 +190,8 @@
       <table class="rub"><tr>${f.rubric.map((r) => `<th scope="col">${r[0]}</th>`).join('')}<th scope="col">总评</th></tr><tr>${f.rubric.map((r) => `<td>${r[1]}</td>`).join('')}<td class="all">${f.total}</td></tr></table>
       ${offs.length ? `<h3>${f.best ? `最后去了 ${esc(f.best.name)}` : '申请结果'}</h3><div class="offs">${offs.map(offerHTML).join('')}</div>` : ''}
       ${f.also.length ? `<h3>同时达成</h3><ul class="also">${f.also.map((e) => `<li><b>${esc(e.n)}</b>${esc(e.d)}</li>`).join('')}</ul>` : ''}
-      <h3>你的成绩单</h3><div class="yrs">${Object.keys(g.courses).filter((y) => g.courses[y][0].g).map((y) => `<details><summary>Y${y}<span>${g.courses[y].filter((c) => c.ap).length ? `AP ${g.courses[y].filter((c) => c.ap).map((c) => c.ap).sort((a, b) => b - a).join('、')} 分` : `${g.courses[y].length} 门课`}</span></summary><ul class="plan">${g.courses[y].map((c) => { const k = H.courses[c.id]; return `<li><b>${esc(k.n)}</b>${lvl(k)}<i>${c.g}</i><span>${esc(k.d)}</span></li>`; }).join('')}</ul></details>`).join('')}</div>
-      <h3>毕业时的你</h3><div class="nums"><div>GPA<b>${g.gpa.toFixed(1)}</b></div><div>SAT<b>${g.sat || '—'}</b></div><div>TOEFL<b>${g.toefl || '—'}</b></div><div>活动<b>${g.act}</b></div><div>宿舍分<b>${g.f.commuter ? '走读' : g.dorm}</b></div></div>
+      <h3>你的成绩单</h3><div class="yrs">${Object.keys(g.courses).filter((y) => g.courses[y][0].g).map((y) => `<details><summary>Y${y}<span>${g.courses[y].filter((c) => c.ap).length ? `AP ${g.courses[y].filter((c) => c.ap).map((c) => c.ap).sort((a, b) => b - a).join('、')} 分` : `${g.courses[y].length} 门课`}</span></summary><ul class="plan">${g.courses[y].map((c) => { const k = H.courses[c.id]; return `<li><b>${esc(k.n)}</b>${lvl(k)}<i>${c.pf || c.g}</i><span>${esc(k.d)}</span></li>`; }).join('')}</ul></details>`).join('')}</div>
+      <h3>毕业时的你</h3><div class="nums"><div>GPA<b>${g.gpa.toFixed(1)}</b></div><div>Weighted<b>${g.weighted ? g.weighted.toFixed(2) : '—'}</b></div><div>SAT<b>${g.sat || '—'}</b></div><div>TOEFL<b>${g.toefl || '—'}</b></div><div>活动<b>${g.act}</b></div><div>宿舍分<b>${g.f.commuter ? '走读' : g.dorm}</b></div></div>
       ${g.talents.length ? `<h3>带一个天赋去下辈子</h3><div class="keep">${g.talents.map((t) => `<button data-id="${t.id}" aria-pressed="false"><span class="bub"></span>${esc(t.n)}</button>`).join('')}</div>` : ''}
       ${fresh.length ? `<h3>图鉴新增 ${fresh.length} 个</h3><p>${fresh.map((e) => esc(e.n)).join('、')}</p>` : ''}
       <button class="link" id="home" style="margin-top:14px">回首页</button></div>
